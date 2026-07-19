@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><title>iOS Icon Generator</title>
+<style>body{font-family:sans-serif;text-align:center;padding:40px;background:#111;color:#fff}
+canvas{border:1px solid #333;margin:10px}button{padding:12px 24px;font-size:16px;cursor:pointer;margin:10px;border:none;border-radius:8px;background:#7c6aef;color:#fff}
+</style></head><body>
+<h2>🎨 iOS Icon Generator</h2>
+<p>ارفع صورة مربعة (1024x1024) وحمّل جميع الأحجام</p>
+<input type="file" accept="image/*" id="file" style="margin:20px;color:#fff">
+<br><button onclick="generate()">توليد الأيقونات</button>
+<div id="out"></div>
+<script>
+const SIZES=[20,29,40,60,76,83.5,1024];
+const SCALES=[1,2,3];
+function generate(){
+const f=document.files[0];if(!f)return;
+const img=new Image();img.onload=()=>{
+const out=document.getElementById('out');out.innerHTML='';
+SIZES.forEach(s=>{
+SCALES.forEach(sc=>{
+const px=s*sc;if(px>1024)return;
+const c=document.createElement('canvas');c.width=c.height=px;
+const ctx=c.getContext('2d');
+ctx.drawImage(img,0,0,px,px);
+const a=document.createElement('a');
+a.download=`icon-${s}@${sc}x.png`;
+a.href=c.toDataURL('image/png');
+a.textContent=`${a.download} (${px}x${px})`;
+a.style.display='block';a.style.padding='4px';out.appendChild(a);
+});
+});
+};img.src=URL.createObjectURL(f);
+}
+</script></body></html>
