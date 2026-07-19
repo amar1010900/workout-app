@@ -25,23 +25,7 @@ jobs:
       - name: Install CocoaPods
         run: cd ios/App && pod install --repo-update
 
-      - name: Setup signing
-        run: |
-          cd ios/App
-          cat > exportOptions.plist << 'EOF'
-          <?xml version="1.0" encoding="UTF-8"?>
-          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-          <plist version="1.0">
-          <dict>
-            <key>method</key>
-            <string>ad-hoc</string>
-            <key>compileBitcode</key>
-            <false/>
-          </dict>
-          </plist>
-          EOF
-
-      - name: Build IPA
+      - name: Build IPA (unsigned)
         run: |
           cd ios/App
           xcodebuild -workspace App.xcworkspace \
@@ -49,18 +33,22 @@ jobs:
             -configuration Release \
             -archivePath $PWD/build/App.xcarchive \
             -destination "generic/platform=iOS" \
-            -allowProvisioningUpdates \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGN_ENTITLEMENTS="" \
+            DEVELOPMENT_TEAM="" \
             clean archive
 
           mkdir -p $PWD/build/ipa
-          xcodebuild -exportArchive \
-            -archivePath $PWD/build/App.xcarchive \
-            -exportOptionsPlist $PWD/exportOptions.plist \
-            -exportPath $PWD/build/ipa
+          cd $PWD/build/ipa
+          mkdir -p Payload
+          cp -r ../App.xcarchive/Products/Applications/App.app Payload/
+          zip -r workout-tracker.ipa Payload
 
       - name: Upload IPA
         uses: actions/upload-artifact@v4
         with:
           name: workout-tracker-ipa
-          path: ios/App/build/ipa/*.ipa
+          path: ios/App/build/ipa/workout-tracker.ipa
           retention-days: 30
