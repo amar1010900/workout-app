@@ -1,0 +1,13 @@
+{
+  "name": "متتبع التمارين",
+  "short_name": "التمارين",
+  "description": "تابع تمارينك ومجموعاتك وعداتك",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#111119",
+  "theme_color": "#111119",
+  "orientation": "portrait",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

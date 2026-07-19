@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#111119">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="التمارين">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon.svg">
+    <title>متتبع التمارين</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700;800&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        :root {
+            --bg: #111119;
+            --bg2: #16161f;
+            --card: #1c1c28;
+            --card2: #22222f;
+            --primary: #7c6aef;
+            --primary-dim: #5b4cc7;
+            --primary-glow: rgba(124, 106, 239, 0.15);
+            --primary-glow2: rgba(124, 106, 239, 0.08);
+            --accent: #00d4aa;
+            --accent-dim: rgba(0, 212, 170, 0.12);
+            --danger: #f06070;
+            --danger-dim: rgba(240, 96, 112, 0.1);
+            --success: #34d399;
+            --warning: #fbbf24;
+            --text: #eaeaf0;
+            --text2: #b0b0c0;
+            --text3: #6a6a80;
+            --border: rgba(255,255,255,0.06);
+            --border2: rgba(255,255,255,0.1);
+            --shadow: 0 8px 32px rgba(0,0,0,0.4);
+            --shadow-sm: 0 2px 12px rgba(0,0,0,0.3);
+            --safe-top: env(safe-area-inset-top, 0px);
+            --safe-bottom: env(safe-area-inset-bottom, 0px);
+            --nav-h: 72px;
+        }
+
+        body {
+            font-family: 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            min-height: 100dvh;
+            direction: rtl;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .app {
+            max-width: 480px;
+            margin: 0 auto;
+            padding: 12px 16px calc(var(--nav-h) + var(--safe-bottom) + 16px);
+        }
+
+        /* ── Header ── */
+        .hero {
+            text-align: center;
+            padding: 20px 0 28px;
+            position: relative;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -60px; left: 50%;
+            transform: translateX(-50%);
+            width: 200px; height: 200px;
+            background: radial-gradient(circle, var(--primary-glow) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .hero h1 {
+            font-size: 24px;
+            font-weight: 800;
+            letter-spacing: -0.3px;
+            position: relative;
+        }
+
+        .hero h1 .emoji { font-size: 28px; }
+
+        .hero p {
+            color: var(--text3);
+            font-size: 13px;
+            margin-top: 4px;
+            font-weight: 500;
+        }
+
+        /* ── Bottom Nav ── */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0; left: 0; right: 0;
+            background: rgba(17, 17, 25, 0.92);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-top: 1px solid var(--border);
+            padding: 8px 16px calc(8px + var(--safe-bottom));
+            z-index: 50;
+        }
+
+        .bottom-nav .nav-inner {
+            max-width: 480px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-around;
+        }
+
+        .nav-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            background: none;
+            border: none;
+            color: var(--text3);
+            font-size: 10px;
+            font-weight: 600;
+            padding: 6px 16px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .nav-btn .nav-icon {
+            font-size: 22px;
+            transition: transform 0.3s;
+        }
+
+        .nav-btn.active {
+            color: var(--primary);
+        }
+
+        .nav-btn.active .nav-icon {
+            transform: scale(1.15);
+        }
+
+        .nav-btn.active::before {
+            content: '';
+            position: absolute;
+            top: -8px;
+            width: 20px; height: 3px;
+            background: var(--primary);
+            border-radius: 0 0 4px 4px;
+        }
+
+        /* ── Sections ── */
+        .section { display: none; animation: fadeIn 0.25s ease; }
+        .section.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ── Empty State ── */
+        .empty {
+            text-align: center;
+            padding: 60px 30px;
+        }
+
+        .empty-icon {
+            width: 80px; height: 80px;
+            margin: 0 auto 20px;
+            background: var(--primary-glow);
+            border-radius: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+        }
+
+        .empty h3 {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .empty p {
+            color: var(--text3);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        /* ── Exercise Card ── */
+        .ex-card {
+            background: var(--card);
+            border-radius: 20px;
+            margin-bottom: 14px;
+            border: 1px solid var(--border);
+            overflow: hidden;
+            animation: slideUp 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .ex-card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px 16px 12px;
+        }
+
+        .ex-card-num {
+            width: 36px; height: 36px;
+            background: var(--primary-glow);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            font-weight: 800;
+            color: var(--primary);
+            flex-shrink: 0;
+        }
+
+        .ex-card-name {
+            flex: 1;
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .ex-card-del {
+            width: 32px; height: 32px;
+            background: var(--danger-dim);
+            border: none;
+            color: var(--danger);
+            border-radius: 10px;
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .ex-card-body { padding: 0 16px 16px; }
+
+        .ex-input {
+            width: 100%;
+            padding: 11px 14px;
+            background: var(--bg2);
+            border: 1.5px solid var(--border2);
+            border-radius: 12px;
+            color: var(--text);
+            font-size: 14px;
+            font-weight: 500;
+            outline: none;
+            font-family: inherit;
+            -webkit-appearance: none;
+            transition: border-color 0.25s, box-shadow 0.25s;
+        }
+
+        .ex-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-glow);
+        }
+
+        .ex-input::placeholder { color: var(--text3); }
+
+        /* ── Quick Chips ── */
+        .chips {
+            display: flex;
+            gap: 6px;
+            padding: 0 16px 14px;
+            overflow-x: auto;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+
+        .chips::-webkit-scrollbar { display: none; }
+
+        .chip {
+            flex-shrink: 0;
+            padding: 7px 14px;
+            background: var(--bg2);
+            border: 1px solid var(--border2);
+            border-radius: 20px;
+            color: var(--text2);
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .chip:active {
+            background: var(--primary-glow);
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        /* ── Sets Table ── */
+        .sets-area { padding: 0 16px 8px; }
+
+        .sets-header {
+            display: grid;
+            grid-template-columns: 40px 1fr 1fr 36px;
+            gap: 8px;
+            padding: 0 0 8px;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text3);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .set-row {
+            display: grid;
+            grid-template-columns: 40px 1fr 1fr 36px;
+            gap: 8px;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+
+        .set-num {
+            width: 40px; height: 40px;
+            background: var(--primary-glow2);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .set-input {
+            width: 100%;
+            height: 40px;
+            background: var(--bg2);
+            border: 1.5px solid var(--border2);
+            border-radius: 10px;
+            color: var(--text);
+            font-size: 14px;
+            font-weight: 600;
+            text-align: center;
+            outline: none;
+            -webkit-appearance: none;
+            font-family: inherit;
+            transition: border-color 0.25s, box-shadow 0.25s;
+        }
+
+        .set-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-glow);
+        }
+
+        .set-input::placeholder { color: var(--text3); font-weight: 400; }
+
+        .set-del {
+            width: 36px; height: 36px;
+            background: none;
+            border: none;
+            color: var(--text3);
+            cursor: pointer;
+            font-size: 14px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .set-del:active { background: var(--danger-dim); color: var(--danger); }
+
+        /* ── Add Buttons ── */
+        .add-set {
+            width: 100%;
+            padding: 10px;
+            background: none;
+            border: 1.5px dashed var(--border2);
+            border-radius: 10px;
+            color: var(--text3);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            margin: 4px 16px 12px;
+            width: calc(100% - 32px);
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+
+        .add-set:active {
+            border-color: var(--primary);
+            color: var(--primary);
+            background: var(--primary-glow2);
+        }
+
+        .add-ex {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            padding: 16px;
+            background: var(--card);
+            border: 2px dashed var(--border2);
+            border-radius: 18px;
+            color: var(--text3);
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-bottom: 14px;
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+
+        .add-ex:active {
+            border-color: var(--primary);
+            color: var(--primary);
+            background: var(--primary-glow2);
+        }
+
+        /* ── Notes ── */
+        .note-wrap {
+            padding: 0 16px 14px;
+        }
+
+        .note-input {
+            width: 100%;
+            padding: 10px 14px;
+            background: var(--bg2);
+            border: 1.5px solid var(--border2);
+            border-radius: 10px;
+            color: var(--text);
+            font-size: 13px;
+            font-weight: 500;
+            outline: none;
+            resize: none;
+            font-family: inherit;
+            min-height: 36px;
+            transition: border-color 0.25s;
+        }
+
+        .note-input:focus { border-color: var(--primary); }
+        .note-input::placeholder { color: var(--text3); }
+
+        /* ── Save Button ── */
+        .save-btn {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 16px;
+            font-size: 16px;
+            font-weight: 800;
+            cursor: pointer;
+            font-family: inherit;
+            background: linear-gradient(135deg, var(--primary), #5b4cc7);
+            color: white;
+            box-shadow: 0 4px 20px rgba(124, 106, 239, 0.35);
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .save-btn::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, transparent 40%, rgba(255,255,255,0.1));
+            pointer-events: none;
+        }
+
+        .save-btn:active {
+            transform: scale(0.97);
+            box-shadow: 0 2px 12px rgba(124, 106, 239, 0.25);
+        }
+
+        /* ── Stats ── */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: var(--card);
+            border-radius: 18px;
+            padding: 20px 16px;
+            text-align: center;
+            border: 1px solid var(--border);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: -20px; right: -20px;
+            width: 60px; height: 60px;
+            background: var(--primary-glow);
+            border-radius: 50%;
+        }
+
+        .stat-icon {
+            font-size: 24px;
+            margin-bottom: 8px;
+            position: relative;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 800;
+            color: var(--primary);
+            position: relative;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--text3);
+            margin-top: 2px;
+            font-weight: 600;
+            position: relative;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-title .dot {
+            width: 4px; height: 18px;
+            background: var(--primary);
+            border-radius: 2px;
+        }
+
+        /* ── History ── */
+        .hi-item {
+            background: var(--card);
+            border-radius: 18px;
+            padding: 16px;
+            margin-bottom: 10px;
+            border: 1px solid var(--border);
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hi-item::before {
+            content: '';
+            position: absolute;
+            right: 0; top: 0; bottom: 0;
+            width: 3px;
+            background: var(--primary);
+            border-radius: 0 2px 2px 0;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .hi-item:active { background: var(--card2); }
+        .hi-item:active::before { opacity: 1; }
+
+        .hi-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .hi-date { font-weight: 700; font-size: 15px; }
+
+        .hi-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            background: var(--primary-glow);
+            color: var(--primary);
+        }
+
+        .hi-exs {
+            color: var(--text3);
+            font-size: 13px;
+            line-height: 1.7;
+            font-weight: 500;
+        }
+
+        .hi-meta {
+            display: flex;
+            gap: 12px;
+            margin-top: 10px;
+            font-size: 12px;
+            color: var(--text3);
+            font-weight: 500;
+        }
+
+        .hi-meta span {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* ── Rank List ── */
+        .rank-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: var(--card);
+            border-radius: 14px;
+            padding: 14px 16px;
+            margin-bottom: 8px;
+            border: 1px solid var(--border);
+        }
+
+        .rank-pos {
+            width: 30px; height: 30px;
+            background: var(--primary-glow);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--primary);
+            flex-shrink: 0;
+        }
+
+        .rank-pos.top { background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #fff; }
+
+        .rank-name {
+            flex: 1;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .rank-count {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--accent);
+            background: var(--accent-dim);
+            padding: 4px 12px;
+            border-radius: 20px;
+        }
+
+        /* ── Modal ── */
+        .modal-bg {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.65);
+            backdrop-filter: blur(4px);
+            z-index: 100;
+            align-items: flex-end;
+            justify-content: center;
+        }
+
+        .modal-bg.show { display: flex; }
+
+        .modal {
+            background: var(--card);
+            border-radius: 24px 24px 0 0;
+            padding: 20px 20px calc(24px + var(--safe-bottom));
+            width: 100%;
+            max-width: 480px;
+            max-height: 85vh;
+            overflow-y: auto;
+            animation: modalUp 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+            border: 1px solid var(--border);
+            border-bottom: none;
+        }
+
+        @keyframes modalUp {
+            from { transform: translateY(100%); }
+            to { transform: translateY(0); }
+        }
+
+        .modal-handle {
+            width: 36px; height: 4px;
+            background: var(--text3);
+            border-radius: 2px;
+            margin: 0 auto 16px;
+            opacity: 0.4;
+        }
+
+        .modal h2 {
+            font-size: 18px;
+            font-weight: 800;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .modal .btn-close-modal {
+            width: 100%;
+            padding: 14px;
+            background: var(--bg2);
+            border: 1px solid var(--border2);
+            border-radius: 14px;
+            color: var(--text);
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 16px;
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+
+        .modal .btn-close-modal:active { background: var(--card2); }
+
+        .modal .btn-delete-modal {
+            width: 100%;
+            padding: 14px;
+            background: var(--danger-dim);
+            border: 1px solid rgba(240, 96, 112, 0.2);
+            border-radius: 14px;
+            color: var(--danger);
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 8px;
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+
+        .modal .btn-delete-modal:active { opacity: 0.8; }
+
+        /* ── Toast ── */
+        .toast {
+            position: fixed;
+            top: calc(20px + var(--safe-top));
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            padding: 14px 28px;
+            border-radius: 14px;
+            font-weight: 700;
+            font-size: 14px;
+            z-index: 999;
+            white-space: nowrap;
+            box-shadow: var(--shadow);
+            transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .toast.ok { background: var(--success); color: #fff; }
+        .toast.err { background: var(--danger); color: #fff; }
+        .toast.show { transform: translateX(-50%) translateY(0); }
+
+        /* ── Scrollbar ── */
+        ::-webkit-scrollbar { width: 0; }
+    </style>
+</head>
+<body>
+
+<div class="app">
+    <div class="hero">
+        <h1><span class="emoji">🏋️</span> متتبع التمارين</h1>
+        <p>سجّل تمارينك وتابع تطورك</p>
+    </div>
+
+    <div id="sec-workout" class="section active">
+        <div id="ex-list"></div>
+        <button class="add-ex" onclick="addExercise()">
+            <span style="font-size:20px">+</span> أضف تمرين
+        </button>
+        <button class="save-btn" onclick="saveWorkout()">💾 حفظ التمرين</button>
+    </div>
+
+    <div id="sec-history" class="section"></div>
+    <div id="sec-stats" class="section"></div>
+</div>
+
+<nav class="bottom-nav">
+    <div class="nav-inner">
+        <button class="nav-btn active" onclick="go('workout', this)" data-tab="workout">
+            <span class="nav-icon">🏋️</span>
+            تمرين
+        </button>
+        <button class="nav-btn" onclick="go('history', this)" data-tab="history">
+            <span class="nav-icon">📋</span>
+            السجل
+        </button>
+        <button class="nav-btn" onclick="go('stats', this)" data-tab="stats">
+            <span class="nav-icon">📊</span>
+            الإحصائيات
+        </button>
+    </div>
+</nav>
+
+<div class="modal-bg" id="modal">
+    <div class="modal">
+        <div class="modal-handle"></div>
+        <h2 id="m-title"></h2>
+        <div id="m-body"></div>
+        <button class="btn-delete-modal" id="m-del">🗑️ حذف الجلسة</button>
+        <button class="btn-close-modal" onclick="closeModal()">إغلاق</button>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+const LS_KEY = 'workout_data_v2';
+let workouts = JSON.parse(localStorage.getItem(LS_KEY) || '[]');
+let exList = [];
+
+const quickEx = [
+    'بنش بريس','سكات','ديدلوفت','أوفر هيد بريس',
+    'باربيل راو','رانجيز','ليج بريس','كيرلز',
+    'ترايسبس دبس','بايسبس كيرل','لات بول داون',
+    'رو أوور','شولدر شرايز','بانجد أبس','بلانك'
+];
+
+/* ── Nav ── */
+function go(tab, el) {
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    if (el) el.classList.add('active');
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.getElementById('sec-' + tab).classList.add('active');
+    if (tab === 'history') renderHistory();
+    if (tab === 'stats') renderStats();
+}
+
+/* ── Workout Form ── */
+function renderEx() {
+    const c = document.getElementById('ex-list');
+    if (!exList.length) { c.innerHTML = ''; return; }
+
+    c.innerHTML = exList.map((ex, ei) => `
+    <div class="ex-card">
+        <div class="ex-card-header">
+            <div class="ex-card-num">${ei + 1}</div>
+            <input class="ex-input ex-card-name" type="text" value="${esc(ex.name)}"
+                placeholder="اسم التمرين..." oninput="exList[${ei}].name=this.value">
+            <button class="ex-card-del" onclick="delEx(${ei})">✕</button>
+        </div>
+        <div class="chips">
+            ${quickEx.map(q => `<button class="chip" onclick="pickEx(${ei},'${q}')">${q}</button>`).join('')}
+        </div>
+        <div class="sets-area">
+            <div class="sets-header"><div>#</div><div>الوزن (كغ)</div><div>العدات</div><div></div></div>
+            ${ex.sets.map((s, si) => `
+            <div class="set-row">
+                <div class="set-num">${si + 1}</div>
+                <input class="set-input" type="number" inputmode="decimal" value="${s.w}" placeholder="0"
+                    oninput="exList[${ei}].sets[${si}].w=this.value">
+                <input class="set-input" type="number" inputmode="numeric" value="${s.r}" placeholder="0"
+                    oninput="exList[${ei}].sets[${si}].r=this.value">
+                <button class="set-del" onclick="delSet(${ei},${si})">✕</button>
+            </div>`).join('')}
+        </div>
+        <button class="add-set" onclick="addSet(${ei})">+ مجموعة</button>
+        <div class="note-wrap">
+            <textarea class="note-input" rows="1" placeholder="ملاحظات..."
+                oninput="exList[${ei}].note=this.value">${ex.note||''}</textarea>
+        </div>
+    </div>`).join('');
+}
+
+function addExercise() {
+    exList.push({ name: '', sets: [{ w: '', r: '' }], note: '' });
+    renderEx();
+    setTimeout(() => {
+        const cards = document.querySelectorAll('.ex-card');
+        if (cards.length) cards[cards.length - 1].scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 50);
+}
+
+function delEx(i) { exList.splice(i, 1); renderEx(); }
+function addSet(i) { exList[i].sets.push({ w: '', r: '' }); renderEx(); }
+function delSet(ei, si) { if (exList[ei].sets.length > 1) { exList[ei].sets.splice(si, 1); renderEx(); } }
+function pickEx(i, name) { exList[i].name = name; renderEx(); }
+
+function esc(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+
+/* ── Save ── */
+function saveWorkout() {
+    const valid = exList.filter(ex => ex.name && ex.sets.some(s => s.r));
+    if (!valid.length) return toast('أضف تمرين مع عدات على الأقل', true);
+
+    workouts.unshift({
+        id: Date.now(),
+        date: new Date().toISOString(),
+        exercises: valid.map(ex => ({
+            name: ex.name,
+            sets: ex.sets.filter(s => s.r).map(s => ({
+                w: parseFloat(s.w) || 0,
+                r: parseInt(s.r) || 0
+            })),
+            note: ex.note
+        }))
+    });
+
+    localStorage.setItem(LS_KEY, JSON.stringify(workouts));
+    exList = [];
+    renderEx();
+    toast('تم الحفظ بنجاح! 💪');
+}
+
+/* ── History ── */
+function renderHistory() {
+    const c = document.getElementById('sec-history');
+    if (!workouts.length) {
+        c.innerHTML = `<div class="empty">
+            <div class="empty-icon">📋</div>
+            <h3>لا توجد جلسات بعد</h3>
+            <p>سجّل أول تمرين وتابع تطورك!</p>
+        </div>`;
+        return;
+    }
+
+    c.innerHTML = workouts.map(w => {
+        const d = new Date(w.date);
+        const ds = d.toLocaleDateString('ar-SA', { weekday: 'short', month: 'short', day: 'numeric' });
+        const ts = w.exercises.reduce((s, e) => s + e.sets.length, 0);
+        const tw = w.exercises.reduce((s, e) => s + e.sets.reduce((a, b) => a + b.w * b.r, 0), 0);
+        return `<div class="hi-item" onclick="showDetail(${w.id})">
+            <div class="hi-top">
+                <span class="hi-date">${ds}</span>
+                <span class="hi-badge">${w.exercises.length} تمارين</span>
+            </div>
+            <div class="hi-exs">${w.exercises.map(e => e.name).join(' • ')}</div>
+            <div class="hi-meta">
+                <span>🔢 ${ts} مجموعة</span>
+                <span>⚡ ${tw.toFixed(0)} كغ حجم عمل</span>
+            </div>
+        </div>`;
+    }).join('');
+}
+
+/* ── Detail ── */
+function showDetail(id) {
+    const w = workouts.find(x => x.id === id);
+    if (!w) return;
+    const d = new Date(w.date).toLocaleDateString('ar-SA', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+    document.getElementById('m-title').textContent = d;
+    document.getElementById('m-body').innerHTML = w.exercises.map(ex => `
+        <div class="ex-card" style="animation:none">
+            <div class="ex-card-header">
+                <div class="ex-card-num" style="font-size:13px">${ex.sets.length}</div>
+                <div class="ex-card-name">${ex.name}</div>
+            </div>
+            <div class="sets-area">
+                <div class="sets-header"><div>#</div><div>الوزن</div><div>العدات</div><div></div></div>
+                ${ex.sets.map((s, i) => `
+                <div class="set-row">
+                    <div class="set-num">${i + 1}</div>
+                    <div style="text-align:center;font-weight:600;font-size:14px">${s.w} <span style="color:var(--text3);font-size:11px">كغ</span></div>
+                    <div style="text-align:center;font-weight:600;font-size:14px">${s.r} <span style="color:var(--text3);font-size:11px">عدة</span></div>
+                    <div></div>
+                </div>`).join('')}
+            </div>
+            ${ex.note ? `<div class="note-wrap"><div class="note-input" style="border:none;background:none;cursor:default">📝 ${ex.note}</div></div>` : ''}
+        </div>
+    `).join('');
+
+    document.getElementById('m-del').onclick = () => { deleteWorkout(id); };
+    document.getElementById('modal').classList.add('show');
+}
+
+function closeModal() { document.getElementById('modal').classList.remove('show'); }
+document.getElementById('modal').addEventListener('click', e => { if (e.target === e.currentTarget) closeModal(); });
+
+function deleteWorkout(id) {
+    workouts = workouts.filter(w => w.id !== id);
+    localStorage.setItem(LS_KEY, JSON.stringify(workouts));
+    closeModal();
+    renderHistory();
+    toast('تم الحذف');
+}
+
+/* ── Stats ── */
+function renderStats() {
+    const c = document.getElementById('sec-stats');
+    const allEx = new Set();
+    let totalSets = 0, totalVolume = 0;
+
+    workouts.forEach(w => w.exercises.forEach(ex => {
+        allEx.add(ex.name);
+        ex.sets.forEach(s => { totalSets++; totalVolume += s.w * s.r; });
+    }));
+
+    const days = new Set(workouts.map(w => new Date(w.date).toDateString())).size;
+    const counts = {};
+    workouts.forEach(w => w.exercises.forEach(ex => { counts[ex.name] = (counts[ex.name] || 0) + 1; }));
+    const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 10);
+
+    c.innerHTML = `
+    <div class="stats-grid">
+        <div class="stat-card"><div class="stat-icon">📅</div><div class="stat-value">${workouts.length}</div><div class="stat-label">جلسة تمرين</div></div>
+        <div class="stat-card"><div class="stat-icon">🎯</div><div class="stat-value">${allEx.size}</div><div class="stat-label">تمرين مختلف</div></div>
+        <div class="stat-card"><div class="stat-icon">🔢</div><div class="stat-value">${totalSets}</div><div class="stat-label">مجموع كلي</div></div>
+        <div class="stat-card"><div class="stat-icon">⚡</div><div class="stat-value">${totalVolume >= 1000 ? (totalVolume/1000).toFixed(1)+'k' : totalVolume}</div><div class="stat-label">حجم عمل (كغ)</div></div>
+    </div>
+    ${sorted.length ? `
+    <div class="section-title"><div class="dot"></div>التمارين الأكثر تكراراً</div>
+    ${sorted.map(([n, cnt], i) => `
+        <div class="rank-item">
+            <div class="rank-pos ${i < 3 ? 'top' : ''}">${i + 1}</div>
+            <div class="rank-name">${n}</div>
+            <div class="rank-count">${cnt} مرة</div>
+        </div>`).join('')}` :
+    `<div class="empty"><div class="empty-icon">📊</div><h3>ابدأ تسجل!</h3><p>الأحصائيات بتظهر هنا بعد أول تمرين</p></div>`}`;
+}
+
+/* ── Toast ── */
+function toast(msg, err) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'toast ' + (err ? 'err' : 'ok');
+    requestAnimationFrame(() => t.classList.add('show'));
+    setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+renderEx();
+</script>
+</body>
+</html>
